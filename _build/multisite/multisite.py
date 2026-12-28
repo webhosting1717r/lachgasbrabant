@@ -273,6 +273,11 @@ def assemble_site(key):
         if f.startswith("site-") and f.endswith(".js") and f != "site-brabant.js":
             os.remove(os.path.join(site, "_build", "speed", f))
     write(os.path.join(site, "_build", "master", "site.json"), json.dumps(prof["site_json"], ensure_ascii=False, indent=1) + "\n")
+    if prof["site_json"].get("style") == "cartoon":  # eigen stylesheet en lettertypen (themes.py, styles/, fonts/)
+        shutil.copyfile(os.path.join(HERE, "styles", "cartoon.css"), os.path.join(site, "_build", "site.css"))
+        shutil.copyfile(os.path.join(HERE, "styles", "cartoon_fonts.css"), os.path.join(site, "_build", "fonts.css"))
+        for f in os.listdir(os.path.join(HERE, "fonts")):
+            shutil.copyfile(os.path.join(HERE, "fonts", f), os.path.join(site, "_build", "speed", "fonts", f))
     render_content(key, os.path.join(site, "_build", "content"))
     # statische bestanden
     shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(site, "assets"), ignore=shutil.ignore_patterns("og-lachgas-*.png"))

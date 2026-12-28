@@ -28,6 +28,28 @@ p{margin:34px 0 0;font-size:30px;color:#d6d3d1;font-weight:500}
 <div class="pills"><span class="pill wa">WhatsApp ons</span><span class="pill dom">%(domain)s</span></div></body></html>"""
 
 
+from string import Template
+FONT_BALOO = base64.b64encode(open(os.path.join(HERE, "fonts", "baloo2.woff2"), "rb").read()).decode()
+CARTOON = Template("""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Baloo 2';src:url(data:font/woff2;base64,$font) format('woff2');font-weight:400 800;font-display:block}
+html,body{margin:0;width:1200px;height:630px;overflow:hidden}
+body{font-family:'Baloo 2',system-ui,sans-serif;background:$paper radial-gradient($dot 3px,transparent 3.4px) 0 0/40px 40px;color:$ink;position:relative}
+.card{position:absolute;left:70px;top:58px;width:1060px;height:514px;background:#fff;border:6px solid $ink;border-radius:40px;box-shadow:16px 16px 0 $brand2;transform:rotate(-1deg);padding:52px 64px;box-sizing:border-box}
+.logo{display:flex;align-items:center;gap:18px;font-size:36px;font-weight:800}
+.logo b{display:inline-flex;width:76px;height:76px;border-radius:20px;background:$brand;border:5px solid $ink;box-shadow:5px 5px 0 $ink;align-items:center;justify-content:center;font-size:46px;color:#fff;transform:rotate(-6deg)}
+.logo em{font-style:normal;color:$brand_text}
+h1{margin:40px 0 0;font-size:${h1size}px;line-height:1.05;font-weight:800;text-shadow:5px 5px 0 $pop;max-width:900px}
+p{margin:24px 0 0;font-size:28px;font-weight:600;color:$ink2}
+.pills{position:absolute;left:64px;bottom:46px;display:flex;gap:18px}
+.pill{display:inline-flex;align-items:center;height:58px;padding:0 28px;border-radius:999px;font-size:25px;font-weight:700;border:4px solid $ink;box-shadow:4px 4px 0 $ink}
+.wa{background:#16a34a;color:#fff}.dom{background:$pop;color:$ink}
+.sticker{position:absolute;right:-28px;top:-34px;width:118px;height:118px;border-radius:50%;background:$pop;border:6px solid $ink;display:grid;place-items:center;font-size:34px;font-weight:800;transform:rotate(12deg)}
+</style></head><body><div class="card"><div class="sticker">18+</div>
+<div class="logo"><b>L</b><span>Lachgas <em>$word</em></span></div>
+<h1>$h1</h1><p>24/7 via WhatsApp · verzegeld bezorgd · uitsluitend 18+</p>
+<div class="pills"><span class="pill wa">WhatsApp ons</span><span class="pill dom">$domain</span></div></div></body></html>""")
+
+
 NODE = """const { chromium } = require('playwright');
 (async () => {
   const jobs = JSON.parse(process.argv[2]);
@@ -60,8 +82,11 @@ def main(keys):
         html = os.path.join(tmp, key + ".html")
         pal = sj.get("palette")
         colors = ({"bg": pal["dark"], "glow1": _rgba(pal["brand2"], .62), "glow2": _rgba(pal["brand"], .32), "box": pal["brand"], "word_color": pal["accent"], "pill": pal["pill"]}
-                  if pal else {"bg": "#1c1917", "glow1": "rgba(226,86,42,.62)", "glow2": "rgba(180,53,15,.32)", "box": "#b4350f", "word_color": "#e2562a", "pill": "#57534e"})
-        open(html, "w", encoding="utf-8").write(HTML % dict(colors, font=FONT, word=sj["word"], h1=h1, domain=sj["host"], h1size=size))
+                  if pal and "dark" in pal else {"bg": "#1c1917", "glow1": "rgba(226,86,42,.62)", "glow2": "rgba(180,53,15,.32)", "box": "#b4350f", "word_color": "#e2562a", "pill": "#57534e"})
+        if pal and pal.get("style") == "cartoon":
+            open(html, "w", encoding="utf-8").write(CARTOON.substitute(pal, font=FONT_BALOO, word=sj["word"], h1=h1, domain=sj["host"], h1size=66 if len(sj["area_long"]) <= 20 else 56))
+        else:
+            open(html, "w", encoding="utf-8").write(HTML % dict(colors, font=FONT, word=sj["word"], h1=h1, domain=sj["host"], h1size=size))
         jobs.append({"html": html, "out": os.path.join(HERE, "og", "og-lachgas-%s.png" % key)})
     os.makedirs(os.path.join(HERE, "og"), exist_ok=True)
     js = os.path.join(tmp, "shot.js")

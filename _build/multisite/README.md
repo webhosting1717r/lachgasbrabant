@@ -83,15 +83,21 @@ de eigen `_build/` om ter plekke opnieuw te bouwen met `python3 _build/build.py`
 - **IndexNow**: elke site heeft een eigen sleutel (`sha256("indexnow-" + domein)[:32]`), het sleutelbestand staat in
   de sitemap-root.
 
-## Kleurthema's
+## Cartoonstijl
 
-Drie sites hebben een eigen kleurenthema, zodat ze niet als kopie van lachgasbrabant.nl ogen: lachgas-breda.nl (teal met amber),
-lachgas-overijssel.nl (indigo met geel) en lachgas-gelderland.nl (pruim met goud). Een thema staat in `themes.py` en wordt via
-`extra_json=theme_json("<key>")` aan het profiel gehangen. Het verandert alleen:
+Drie sites hebben een eigen, cartoonachtige stijl, zodat ze niet als kopie van lachgasbrabant.nl ogen: lachgas-breda.nl
+(hemelsblauw met geel en koraal), lachgas-overijssel.nl (mandarijn met druif en citroen) en lachgas-gelderland.nl (framboos met
+turkoois en geel). De stijl bestaat uit dikke omlijningen, harde slagschaduwen, ronde vormen, stickerachtige labels en de
+lettertypen Baloo 2 (koppen, knoppen) en Nunito (lopende tekst), beide zelf gehost. Het thema wordt via
+`extra_json=theme_json("<key>")` aan het profiel gehangen (`themes.py`). Bij het samenstellen van zo'n site:
 
-- CSS-variabelen en een paar accenten (header-lijn, verlopen in hero en paginakop, kaartjes), als extra regels achter de gedeelde stylesheet;
-- `theme-color`, de manifest-kleuren, `favicon.svg` en de png-iconen (`make_icons.py`, uitvoer in `brand/<key>/`);
-- de og-afbeelding (`make_og.py` leest het palet uit het profiel).
+- vervangt `multisite.py` de stylesheet door `styles/cartoon.css` en de fontdefinities door `styles/cartoon_fonts.css`, en zet het
+  palet van de site als extra `:root`-regels achter de stylesheet;
+- kopieert het `fonts/baloo2.woff2` en `fonts/nunito.woff2` naar de snelheidslaag, die ze net als Manrope lokaal serveert en preloadt;
+- komen `theme-color`, de manifestkleuren, `favicon.svg` en de png-iconen (`make_icons.py`, uitvoer in `brand/<key>/`) en de
+  og-afbeelding (`make_og.py`, cartoonsjabloon) uit hetzelfde palet.
 
-HTML, teksten, koppen, interne links, canonicals, sitemap en JSON-LD zijn identiek aan de andere sites; de regressietest voor Brabant
-blijft slagen. Een nieuw thema: palet toevoegen in `themes.py`, `make_icons.py <key>` en `make_og.py <key>` draaien, site bouwen.
+HTML, teksten, koppen, interne links, canonicals, sitemap en JSON-LD zijn identiek aan de andere sites; alleen het stijlblok, de
+theme-color en de font-preloads in de `<head>` verschillen. De regressietest voor Brabant blijft slagen. Een nieuwe site in deze
+stijl: palet toevoegen in `themes.py`, `extra_json=theme_json("<key>")` in het profiel, `make_icons.py <key>` en `make_og.py <key>`
+draaien, site bouwen.

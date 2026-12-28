@@ -28,7 +28,7 @@ def main(keys):
         sj = multisite.load_profile(key)["site_json"]
         out = os.path.join(HERE, "brand", key)
         os.makedirs(out, exist_ok=True)
-        svg = SVG % sj["accent"]
+        svg = sj.get("favicon_svg") or SVG % sj["accent"]
         for name, size in (("icon-512.png", 512), ("icon-192.png", 192), ("apple-touch-icon.png", 180)):
             jobs.append({"svg": svg, "size": size, "out": os.path.join(out, name)})
     js = os.path.join(tempfile.mkdtemp(prefix="icons_"), "icons.js")

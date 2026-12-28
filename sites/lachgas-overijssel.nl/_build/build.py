@@ -41,6 +41,7 @@ def write(rel, data, binary=False):
 
 FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%s"/>'
            '<path d="M21 15h8.6v26.4H45V49H21z" fill="#fff"/></svg>') % C.CFG.get("accent", "#b4350f")
+FAVICON = C.CFG.get("favicon_svg") or FAVICON  # cartoonstijl levert een eigen favicon
 
 
 def main():

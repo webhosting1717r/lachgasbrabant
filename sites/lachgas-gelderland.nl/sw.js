@@ -1,7 +1,7 @@
 /* Service worker: statische bestanden cache-first, pagina's stale-while-revalidate. Versie wisselt per build. */
-var VERSION = "811fba522e";
+var VERSION = "d0d18953a7";
 var STATIC = "static-" + VERSION, PAGES = "pages-" + VERSION;
-var PRECACHE = ["/","/js/site.js","/js/nav.js","/fonts/manrope.woff2"];
+var PRECACHE = ["/","/js/site.js","/js/nav.js","/fonts/baloo2.woff2","/fonts/nunito.woff2"];
 var PAGE_LIMIT = 150;
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(STATIC).then(function (c) { return c.addAll(PRECACHE).catch(function () {}); }).then(function () { return self.skipWaiting(); }));

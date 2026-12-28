@@ -10,8 +10,9 @@ Gebruik: python3 apply_speed.py <repo> [template|brabant]
 """
 import hashlib, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-FONT_FILES = {"inter": "/fonts/inter.woff2", "plusjakartasans": "/fonts/plusjakartasans.woff2", "manrope": "/fonts/manrope.woff2"}
-GSTATIC_RE = re.compile(r"url\((?:'|\")?https://fonts\.gstatic\.com/s/([a-z]+)/v\d+/[^)'\"]+\.woff2(?:'|\")?\)")
+FONT_FILES = {"inter": "/fonts/inter.woff2", "plusjakartasans": "/fonts/plusjakartasans.woff2", "manrope": "/fonts/manrope.woff2",
+              "baloo2": "/fonts/baloo2.woff2", "nunito": "/fonts/nunito.woff2"}
+GSTATIC_RE = re.compile(r"url\((?:'|\")?https://fonts\.gstatic\.com/s/([a-z0-9]+)/v\d+/[^)'\"]+\.woff2(?:'|\")?\)")
 
 
 def read(p): return open(p, encoding="utf-8").read()
@@ -36,7 +37,7 @@ def upgrade_html(d, kind):
     d = re.sub(r"\s*<link rel=\"preconnect\" href=\"https://fonts\.gstatic\.com\" crossorigin/?>", "", d)
     # preload van de gebruikte fonts (vóór de inline style)
     pre = "".join('<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' % FONT_FILES[n] for n in sorted(used))
-    d = re.sub(r'<link rel="preload" href="/fonts/[a-z]+\.woff2" as="font" type="font/woff2" crossorigin>', "", d)
+    d = re.sub(r'<link rel="preload" href="/fonts/[a-z0-9]+\.woff2" as="font" type="font/woff2" crossorigin>', "", d)
     if pre:
         d = d.replace("<style>", pre + "<style>", 1)
     # speculation rules weg
