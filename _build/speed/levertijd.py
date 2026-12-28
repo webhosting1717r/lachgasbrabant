@@ -36,6 +36,7 @@ def apply_dir(repo):
     n = 0
     fixes = load_fixes(repo)
     for root, dirs, files in os.walk(repo):
+        if root == repo: dirs[:] = [d for d in dirs if d != "sites"]  # zustersites in sites/ horen niet bij deze site
         if ".git" in root or "_build" in root: continue
         for f in files:
             if f.endswith((".html", ".txt", ".xml", ".json", ".webmanifest")):

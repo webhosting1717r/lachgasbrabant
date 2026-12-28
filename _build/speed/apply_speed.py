@@ -56,6 +56,7 @@ def apply(repo, kind="template"):
     levertijd.apply_dir(repo)
     n = 0; fonts_used = set(); pages = []
     for root, dirs, files in os.walk(repo):
+        if root == repo: dirs[:] = [d for d in dirs if d != "sites"]  # zustersites in sites/ horen niet bij deze site
         if ".git" in root or "_build" in root: continue
         for f in files:
             if not f.endswith(".html"): continue
@@ -80,6 +81,7 @@ def apply(repo, kind="template"):
     # service worker met versie = hash van alle html + js
     h = hashlib.sha1()
     for root, dirs, files in os.walk(repo):
+        if root == repo: dirs[:] = [d for d in dirs if d != "sites"]  # zustersites in sites/ horen niet bij deze site
         if ".git" in root or "_build" in root: continue
         for f in sorted(files):
             if f.endswith((".html", ".js", ".css", ".woff2")) and f != "sw.js":

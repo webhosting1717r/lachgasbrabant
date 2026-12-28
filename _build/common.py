@@ -8,16 +8,43 @@ import re
 from urllib.parse import quote
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SITE = "https://lachgasbrabant.nl"
-BRAND = "Lachgas Brabant"
-REGION = "Noord-Brabant"
-WA_NUMBER = "31684029780"          # WhatsApp, zonder plus
-WA_DISPLAY = "+31 6 84029780"
-EMAIL = "info@lachgasbrabant.nl"
-TODAY = "2026-10-03"
-MONTH_NL = "oktober 2026"
-THEME = "#1c1917"
-INDEXNOW_KEY = "7e1a9c3b5d2f4a6c8e0b1d3f5a7c9e2b"
+
+# --- site-instellingen -----------------------------------------------------
+# Alle merk- en regiogegevens staan in master/site.json (hetzelfde bestand dat seo_master.py leest).
+# De waarden hieronder zijn de Brabant-standaard; het site.json van een andere regiosite overschrijft ze,
+# zodat precies dezelfde generator elke site bouwt.
+CFG = {
+    "key": "brabant", "brand": "Lachgas Brabant", "word": "Brabant", "host": "lachgasbrabant.nl", "site": "https://lachgasbrabant.nl",
+    "wa": "31684029780", "wa_display": "+31 6 84029780", "mail": "info@lachgasbrabant.nl",
+    "today": "2026-10-03", "month_nl": "oktober 2026", "theme": "#1c1917", "indexnow": "7e1a9c3b5d2f4a6c8e0b1d3f5a7c9e2b",
+    "html_lang": "nl", "hl": "nl", "lang": "nl-NL", "locale": "nl_NL", "country": "NL", "city": None,
+    "region": "Noord-Brabant", "area": "Noord-Brabant", "area_long": "heel Noord-Brabant",
+    "og": "/assets/og-lachgas-brabant.png", "payment": "Contant, Tikkie", "pay_short": "Contant of Tikkie bij levering",
+    "menu_note": "In de grote Brabantse steden meestal binnen 15 tot 25 minuten",
+    "legal_slug": "is-lachgas-legaal-in-nederland",
+}
+_sj = os.path.join(HERE, "master", "site.json")
+if os.path.exists(_sj):
+    CFG.update(json.load(open(_sj, encoding="utf-8")))
+CFG.setdefault("wa_display", "+%s %s %s" % (CFG["wa"][:2], CFG["wa"][2:3], CFG["wa"][3:]))
+CFG.setdefault("area", CFG["region"])
+CFG.setdefault("area_long", CFG.get("region_long") or ("heel " + CFG["area"]))
+CFG.setdefault("all_places_label", "Alle plaatsen in " + CFG["area"])
+CFG.setdefault("coverage_label", "Heel " + CFG["area"])
+
+SITE = CFG["site"]
+BRAND = CFG["brand"]
+WORD = CFG["word"]                 # merkwoord achter "Lachgas" in het logo
+REGION = CFG["area"]               # gebiedsnaam in lopende tekst ("Noord-Brabant", "Drenthe", "Breda en omgeving")
+AREA_LONG = CFG["area_long"]       # "heel Noord-Brabant"
+WA_NUMBER = CFG["wa"]              # WhatsApp, zonder plus
+WA_DISPLAY = CFG["wa_display"]
+EMAIL = CFG["mail"]
+TODAY = CFG["today"]
+MONTH_NL = CFG["month_nl"]
+THEME = CFG["theme"]
+INDEXNOW_KEY = CFG["indexnow"]
+LANG = CFG["lang"]
 
 CSS = open(os.path.join(HERE, "site.css"), encoding="utf-8").read()
 CSS = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S)
@@ -32,7 +59,9 @@ def esc(s):
     return _html.escape(s, quote=False).replace('"', "&quot;")
 
 
-def wa_link(text="Hoi, ik wil graag lachgas bestellen in Brabant."):
+def wa_link(text=None):
+    if text is None:
+        text = "Hoi, ik wil graag lachgas bestellen in %s." % WORD
     return "https://wa.me/%s?text=%s" % (WA_NUMBER, quote(text))
 
 
@@ -59,20 +88,34 @@ ICON = {
 
 
 # --- schema's -----------------------------------------------------------
+def service_area():
+    """(naam, schema-type) van het bezorggebied voor Service-schema's."""
+    return (CFG["city"], "City") if CFG.get("city") else (CFG["region"], "AdministrativeArea")
+
+
+def _address():
+    a = {"@type": "PostalAddress"}
+    if CFG.get("city"):
+        a["addressLocality"] = CFG["city"]
+    a["addressRegion"] = CFG["region"]
+    a["addressCountry"] = CFG["country"]
+    return a
+
+
 def business_schema():
     return {"@context": "https://schema.org", "@type": "LocalBusiness", "@id": SITE + "/#business", "name": BRAND, "url": SITE + "/",
-            "image": SITE + "/assets/og-lachgas-brabant.png", "logo": SITE + "/assets/icon-512.png", "email": EMAIL, "telephone": "+" + WA_NUMBER,
-            "description": "Lachgas Brabant bezorgt lachgastanks aan volwassenen in heel Noord-Brabant. Bestellen via WhatsApp, prijs vooraf bevestigd, uitsluitend 18+.",
-            "priceRange": "€€", "currenciesAccepted": "EUR", "paymentAccepted": "Contant, Tikkie",
-            "areaServed": {"@type": "AdministrativeArea", "name": "Noord-Brabant"},
-            "address": {"@type": "PostalAddress", "addressRegion": "Noord-Brabant", "addressCountry": "NL"},
+            "image": SITE + CFG["og"], "logo": SITE + "/assets/icon-512.png", "email": EMAIL, "telephone": "+" + WA_NUMBER,
+            "description": "%s bezorgt lachgastanks aan volwassenen in %s. Bestellen via WhatsApp, prijs vooraf bevestigd, uitsluitend 18+." % (BRAND, AREA_LONG),
+            "priceRange": "€€", "currenciesAccepted": "EUR", "paymentAccepted": CFG["payment"],
+            "areaServed": ({"@type": "City", "name": CFG["city"]} if CFG.get("city") else {"@type": "AdministrativeArea", "name": CFG["region"]}),
+            "address": _address(),
             "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "00:00", "closes": "23:59"}],
             "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "telephone": "+" + WA_NUMBER, "email": EMAIL, "availableLanguage": "nl"},
             "sameAs": ["https://wa.me/" + WA_NUMBER]}
 
 
 def website_schema():
-    return {"@context": "https://schema.org", "@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": BRAND, "inLanguage": "nl-NL",
+    return {"@context": "https://schema.org", "@type": "WebSite", "@id": SITE + "/#website", "url": SITE + "/", "name": BRAND, "inLanguage": LANG,
             "publisher": {"@id": SITE + "/#business"}}
 
 
@@ -92,18 +135,18 @@ def service_schema(name, desc, path, area, area_type="City"):
 
 
 def article_schema(title, desc, path, modified=TODAY):
-    return {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc, "inLanguage": "nl-NL",
+    return {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc, "inLanguage": LANG,
             "mainEntityOfPage": SITE + path, "datePublished": TODAY, "dateModified": modified, "author": {"@type": "Organization", "name": BRAND, "url": SITE + "/"},
             "publisher": {"@id": SITE + "/#business"}}
 
 
 def webpage_schema(title, desc, path):
-    return {"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc, "url": SITE + path, "inLanguage": "nl-NL", "isPartOf": {"@id": SITE + "/#website"}}
+    return {"@context": "https://schema.org", "@type": "WebPage", "name": title, "description": desc, "url": SITE + path, "inLanguage": LANG, "isPartOf": {"@id": SITE + "/#website"}}
 
 
 def itemlist_schema(name, items):
     return {"@context": "https://schema.org", "@type": "ItemList", "name": name, "itemListOrder": "https://schema.org/ItemListUnordered",
-            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "url": SITE + h} for i, (n, h) in enumerate(items)]}
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "url": SITE + h} for i, (h, n) in enumerate(items)]}
 
 
 MM_ICON = {
@@ -117,60 +160,67 @@ MM_TILES = [("/lachgas-tanks/", "Lachgas tanks", "tank"), ("/bezorggebied/", "Be
 MM_GROUPS = [
     ("Bestellen", [("/lachgas-tanks/2kg/", "Lachgastank 2KG"), ("/lachgas-tanks/4kg/", "Lachgastank 4KG"), ("/lachgas-tanks/10kg/", "Lachgastank 10KG"),
                    ("/service/bestellen-via-whatsapp/", "Zo werkt bestellen"), ("/service/betalen-bij-levering/", "Betalen bij levering"), ("/service/zakelijk-bestellen/", "Zakelijk bestellen")]),
-    ("Regio's", [("/bezorggebied/west-brabant/", "West-Brabant"), ("/bezorggebied/midden-brabant/", "Midden-Brabant"), ("/bezorggebied/noordoost-brabant/", "Noordoost-Brabant"),
-                 ("/bezorggebied/zuidoost-brabant/", "Zuidoost-Brabant"), ("/service/bezorgtijden-per-regio/", "Bezorgtijden")]),
+    ("Regio's", "REGIONS"),
     ("Informatie", [("/informatie/veiligheid-en-gezondheid/", "Veiligheid en gezondheid"), ("/informatie/regels-en-wetgeving/", "Regels en wetgeving"),
-                    ("/informatie/eerste-keer-lachgas-bestellen/", "Voor het eerst bestellen"), ("/informatie/is-lachgas-legaal-in-nederland/", "Is lachgas legaal?")]),
+                    ("/informatie/eerste-keer-lachgas-bestellen/", "Voor het eerst bestellen"), ("/informatie/%s/" % CFG["legal_slug"], "Is lachgas legaal?")]),
     ("Service", [("/service/bezorgvoorwaarden/", "Bezorgvoorwaarden"), ("/service/bestelling-wijzigen-of-annuleren/", "Wijzigen of annuleren"),
                  ("/service/veilig-bestellen-oplichting-herkennen/", "Veilig bestellen"), ("/over-ons/", "Over ons"), ("/contact/", "Contact")]),
 ]
 
 
+MENU_REGIONS = [("/bezorggebied/west-brabant/", "West-Brabant"), ("/bezorggebied/midden-brabant/", "Midden-Brabant"), ("/bezorggebied/noordoost-brabant/", "Noordoost-Brabant"),
+                ("/bezorggebied/zuidoost-brabant/", "Zuidoost-Brabant")]  # build.py vervangt dit door de regio's van de site
+
+
+def mm_groups():
+    return [(g, (list(MENU_REGIONS[:4]) + [("/service/bezorgtijden-per-regio/", "Bezorgtijden")]) if items == "REGIONS" else items) for g, items in MM_GROUPS]
+
+
 def mobile_menu(path):
     cur = lambda h: ' aria-current="page"' if h == path else ""
     tiles = "".join('<a class="mm-tile" href="%s"%s>%s%s</a>' % (h, cur(h), MM_ICON[i], esc(t)) for h, t, i in MM_TILES)
-    groups = "".join('<div class="mm-group"><p class="mm-h">%s</p>%s</div>' % (esc(g), "".join('<a class="mm-link" href="%s"%s><span>%s</span>%s</a>' % (h, cur(h), esc(t), MM_ICON["chev"]) for h, t in items)) for g, items in MM_GROUPS)
+    groups = "".join('<div class="mm-group"><p class="mm-h">%s</p>%s</div>' % (esc(g), "".join('<a class="mm-link" href="%s"%s><span>%s</span>%s</a>' % (h, cur(h), esc(t), MM_ICON["chev"]) for h, t in items)) for g, items in mm_groups())
     return ('<nav class="menu-panel" aria-label="Mobiel menu">'
-            '<div class="mm-status"><span class="mm-dot"></span><span><strong>24/7 bereikbaar via WhatsApp</strong><br>In de grote Brabantse steden meestal binnen 15 tot 25 minuten</span></div>'
+            '<div class="mm-status"><span class="mm-dot"></span><span><strong>24/7 bereikbaar via WhatsApp</strong><br>%s</span></div>'
             '<div class="mm-tiles">%s</div>'
             '<a class="mm-prod" href="/lachgas-tanks/2kg/"><img src="/assets/lachgastank-2kg-160.webp" width="56" height="56" alt="" loading="lazy" decoding="async"><span><strong>Lachgastank 2KG</strong><small>Verzegeld geleverd &middot; bekijk de tank</small></span></a>'
             '%s<div class="mm-foot"><a class="btn btn-wa" href="%s" target="_blank" rel="noopener">%s WhatsApp ons nu</a>'
             '<p class="mm-trust"><span>18+ met legitimatie</span><span>Verzegeld</span><span>Betalen aan de deur</span></p></div></nav>'
-            % (tiles, groups, wa_link(), ICON["wa"]))
+            % (esc(CFG["menu_note"]), tiles, groups, wa_link(), ICON["wa"]))
 
 
 def product_feature(heading="h3"):
-    facts = [("Inhoud", "2 kilo lachgas (N2O)"), ("Levering", "Verzegeld, aan de deur"), ("Levertijd", "Grote steden meestal 15 tot 25 min"), ("Betalen", "Contant of Tikkie bij levering")]
-    return ('<div class="pf"><div class="pf-img"><img src="/assets/lachgastank-2kg.webp" srcset="/assets/lachgastank-2kg-300.webp 300w, /assets/lachgastank-2kg.webp 480w" sizes="(min-width: 768px) 300px, 70vw" width="480" height="640" alt="Verzegelde lachgastank 2KG van Lachgas Brabant" loading="lazy" decoding="async"></div>'
+    facts = [("Inhoud", "2 kilo lachgas (N2O)"), ("Levering", "Verzegeld, aan de deur"), ("Levertijd", "Grote steden meestal 15 tot 25 min"), ("Betalen", CFG["pay_short"])]
+    return ('<div class="pf"><div class="pf-img"><img src="/assets/lachgastank-2kg.webp" srcset="/assets/lachgastank-2kg-300.webp 300w, /assets/lachgastank-2kg.webp 480w" sizes="(min-width: 768px) 300px, 70vw" width="480" height="640" alt="Verzegelde lachgastank 2KG van %s" loading="lazy" decoding="async"></div>'
             '<div><span class="badge">Uitgelicht</span><%s>Lachgastank 2KG</%s><p>Het compacte formaat voor een kleiner gezelschap. Je krijgt de tank verzegeld aan de deur, met de prijs vooraf bevestigd via WhatsApp.</p>'
             '<dl class="pf-facts">%s</dl><div class="pf-ctas"><a class="btn btn-dark" href="/lachgas-tanks/2kg/">Bekijk de 2KG</a><a class="btn btn-wa" href="%s" target="_blank" rel="noopener">%s Bestel via WhatsApp</a></div>'
             '<p class="pf-note">Uitsluitend voor 18+, met legitimatie aan de deur.</p></div></div>'
-            % (heading, heading, "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (esc(k), esc(v)) for k, v in facts), wa_link("Hoi, ik wil graag een lachgastank 2KG bestellen."), ICON["wa"]))
+            % (esc(BRAND), heading, heading, "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (esc(k), esc(v)) for k, v in facts), wa_link("Hoi, ik wil graag een lachgastank 2KG bestellen."), ICON["wa"]))
 
 
 # --- componenten --------------------------------------------------------
 def header(path):
     links = "".join('<a href="%s"%s>%s</a>' % (h, ' aria-current="page"' if path.startswith(h) else "", t) for h, t in NAV)
     return ('<a class="skip" href="#inhoud">Direct naar inhoud</a><header class="hdr"><div class="wrap">'
-            '<a class="logo" href="/" aria-label="%s, naar de homepage"><b>L</b><span>Lachgas <em>Brabant</em></span></a>'
+            '<a class="logo" href="/" aria-label="%s, naar de homepage"><b>L</b><span>Lachgas <em>%s</em></span></a>'
             '<nav class="nav" aria-label="Hoofdmenu">%s</nav>'
             '<div style="display:flex;gap:10px;align-items:center"><a class="btn btn-wa btn-sm" href="%s" target="_blank" rel="noopener">%s<span>WhatsApp</span></a>'
             '<details class="menu"><summary aria-label="Menu openen">%s</summary>%s</details></div>'
-            '</div></header>' % (BRAND, links, wa_link(), ICON["wa"], ICON["menu"], mobile_menu(path)))
+            '</div></header>' % (BRAND, esc(WORD), links, wa_link(), ICON["wa"], ICON["menu"], mobile_menu(path)))
 
 
 def footer(regions, info_links, service_links):
     def ul(items):
         return "<ul>" + "".join('<li><a href="%s">%s</a></li>' % (h, esc(t)) for h, t in items) + "</ul>"
     return ('<footer class="ftr"><div class="wrap"><div class="ftr-grid"><div>'
-            '<a class="logo" href="/"><b>L</b><span>Lachgas <em style="color:#fff">Brabant</em></span></a>'
-            '<p style="margin-top:14px;max-width:34ch">Bezorging van lachgastanks aan volwassenen in heel Noord-Brabant. Bestellen via WhatsApp, prijs vooraf bevestigd, uitsluitend voor 18+.</p>'
+            '<a class="logo" href="/"><b>L</b><span>Lachgas <em style="color:#fff">%s</em></span></a>'
+            '<p style="margin-top:14px;max-width:34ch">Bezorging van lachgastanks aan volwassenen in %s. Bestellen via WhatsApp, prijs vooraf bevestigd, uitsluitend voor 18+.</p>'
             '<p><a href="%s" target="_blank" rel="noopener">WhatsApp %s</a><br><a href="mailto:%s">%s</a></p></div>'
             '<div><h3>Bezorggebied</h3>%s</div><div><h3>Informatie</h3>%s</div><div><h3>Service</h3>%s</div></div>'
             '<div class="legal"><span>&copy; 2026 %s. Verkoop uitsluitend aan personen van 18 jaar en ouder.</span>'
             '<span><a href="/algemene-voorwaarden/">Algemene voorwaarden</a> &middot; <a href="/privacy/">Privacy</a> &middot; <a href="/sitemap/">Sitemap</a></span></div></div></footer>'
             '<a class="wa-float" href="%s" target="_blank" rel="noopener" aria-label="WhatsApp ons">%s</a>'
-            % (wa_link(), WA_DISPLAY, EMAIL, EMAIL, ul(regions), ul(info_links), ul(service_links), BRAND, wa_link(), ICON["wa"].replace('width="18" height="18"', 'width="26" height="26"')))
+            % (esc(WORD), esc(AREA_LONG), wa_link(), WA_DISPLAY, EMAIL, EMAIL, ul(regions), ul(info_links), ul(service_links), BRAND, wa_link(), ICON["wa"].replace('width="18" height="18"', 'width="26" height="26"')))
 
 
 def crumbs(items):
@@ -273,16 +323,16 @@ def render(page, ctx):
         schemas = [business_schema(), website_schema()] + schemas
     ld = "".join('<script type="application/ld+json">%s</script>' % json.dumps(s, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/") for s in schemas)
     robots = page.get("robots", "index,follow,max-image-preview:large")
-    og_img = SITE + "/assets/og-lachgas-brabant.png"
+    og_img = SITE + CFG["og"]
     preload = page.get("preload", "")
-    head = ('<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+    head = ('<!DOCTYPE html><html lang="%s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
             '<title>%s</title><meta name="description" content="%s"><meta name="robots" content="%s"><link rel="canonical" href="%s">'
-            '<link rel="alternate" hreflang="nl" href="%s"><link rel="alternate" hreflang="x-default" href="%s">'
-            '<meta property="og:type" content="%s"><meta property="og:site_name" content="%s"><meta property="og:locale" content="nl_NL"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+            '<link rel="alternate" hreflang="%s" href="%s"><link rel="alternate" hreflang="x-default" href="%s">'
+            '<meta property="og:type" content="%s"><meta property="og:site_name" content="%s"><meta property="og:locale" content="%s"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:url" content="%s"><meta property="og:image" content="%s"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
             '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="%s"><meta name="twitter:description" content="%s"><meta name="twitter:image" content="%s">'
             '<meta name="theme-color" content="%s"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon.ico" sizes="32x32 48x48"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">'
             '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>%s<style>%s%s</style>%s%s</head>'
-            % (esc(title), esc(desc), robots, url, url, url, page.get("og_type", "website"), BRAND, esc(title), esc(desc), url, og_img, esc(title), esc(desc), og_img,
+            % (CFG["html_lang"], esc(title), esc(desc), robots, url, CFG["hl"], url, url, page.get("og_type", "website"), BRAND, CFG["locale"], esc(title), esc(desc), url, og_img, esc(title), esc(desc), og_img,
                THEME, preload, FONTS, CSS, ld, SPEC))
     body = header(path) + '<main id="inhoud">' + page["body"] + "</main>" + footer(ctx["footer_regions"], ctx["footer_info"], ctx["footer_service"])
     return head + "<body>" + body + "</body></html>\n"

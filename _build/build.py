@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Bouwt lachgasbrabant.nl: alle pagina's, sitemap.xml, robots.txt, llms.txt, llms-full.txt, manifest, favicon, 404.
+"""Bouwt de site (merk/regio uit master/site.json): alle pagina's, sitemap.xml, robots.txt, llms.txt, llms-full.txt, manifest, favicon, 404.
 Gebruik (vanuit de repo-root): python3 _build/build.py [--content <map>]  (standaard: _build/content)"""
 import importlib.util, json, os, sys, types
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
@@ -14,6 +14,8 @@ def load(path):
 
 
 def load_content(cdir):
+    if cdir not in sys.path:
+        sys.path.insert(0, cdir)  # contentmodules mogen elkaar importeren (bijv. _regio)
     mods = [load(os.path.join(cdir, f)) for f in sorted(os.listdir(cdir)) if f.endswith(".py") and not f.startswith("_")]
     def collect(name):
         out = []
@@ -44,6 +46,7 @@ FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect wi
 def main():
     cdir = sys.argv[sys.argv.index("--content") + 1] if "--content" in sys.argv else os.path.join(HERE, "content")
     c = load_content(cdir)
+    C.MENU_REGIONS = [("/bezorggebied/%s/" % r["slug"], r["name"]) for r in c["regions"]]
     site = P.Site(**c)
     out = site.build_all()
     # dubbele paden / slugs controleren
@@ -63,13 +66,13 @@ def main():
             for pg in out if pg.get("sitemap", True) and "noindex" not in pg.get("robots", "")]
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(rows) + "\n</urlset>\n")
     write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % C.SITE)
-    write("CNAME", "lachgasbrabant.nl\n")
+    write("CNAME", C.CFG["host"] + "\n")
     write("favicon.svg", FAVICON)
-    write("manifest.webmanifest", json.dumps({"name": C.BRAND, "short_name": C.BRAND, "description": "Lachgas Brabant: lachgastanks bezorgd in heel Noord-Brabant, bestellen via WhatsApp.", "id": "/", "start_url": "/", "scope": "/", "display": "standalone",
-                                             "background_color": "#fbfaf8", "theme_color": C.THEME, "lang": "nl", "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, indent=2) + "\n")
+    write("manifest.webmanifest", json.dumps({"name": C.BRAND, "short_name": C.BRAND, "description": "%s: lachgastanks bezorgd in %s, bestellen via WhatsApp." % (C.BRAND, C.AREA_LONG), "id": "/", "start_url": "/", "scope": "/", "display": "standalone",
+                                             "background_color": "#fbfaf8", "theme_color": C.THEME, "lang": C.CFG["html_lang"], "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, indent=2) + "\n")
     write(C.INDEXNOW_KEY + ".txt", C.INDEXNOW_KEY)
     # llms.txt + llms-full.txt
-    idx = ["# %s" % C.BRAND, "", "> %s bezorgt lachgastanks aan volwassenen (18+) in heel Noord-Brabant. Bestellen via WhatsApp, prijs vooraf bevestigd, betalen bij levering." % C.BRAND, "",
+    idx = ["# %s" % C.BRAND, "", "> %s bezorgt lachgastanks aan volwassenen (18+) in %s. Bestellen via WhatsApp, prijs vooraf bevestigd, betalen bij levering." % (C.BRAND, C.AREA_LONG), "",
            "Volledige tekst: %s/llms-full.txt" % C.SITE, "", "## Pagina's"]
     full = ["# %s - volledige inhoud" % C.BRAND, "", "WhatsApp: %s | E-mail: %s" % (C.WA_DISPLAY, C.EMAIL), ""]
     for pg in out:

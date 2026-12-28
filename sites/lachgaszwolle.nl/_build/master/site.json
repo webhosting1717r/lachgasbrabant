@@ -1,0 +1,53 @@
+{
+ "key": "zwolle",
+ "brand": "Lachgas Zwolle",
+ "host": "lachgaszwolle.nl",
+ "site": "https://lachgaszwolle.nl",
+ "word": "Zwolle",
+ "wa": "31684029780",
+ "wa_display": "+31 6 84029780",
+ "mail": "info@lachgaszwolle.nl",
+ "keyword": "lachgas zwolle",
+ "alt_names": [
+  "lachgaszwolle.nl"
+ ],
+ "home_title": "Lachgas Zwolle | Lachgas bestellen, bezorgd via WhatsApp",
+ "html_lang": "nl",
+ "hl": "nl",
+ "lang": "nl-NL",
+ "locale": "nl_NL",
+ "country": "NL",
+ "payment": "Contant, Tikkie",
+ "pay_short": "Contant of Tikkie bij levering",
+ "same_as": [],
+ "extra_service": [],
+ "family": "prov",
+ "domain": "https://lachgaszwolle.nl",
+ "area_dirs": [
+  "lachgas-bezorgen"
+ ],
+ "city": "Zwolle",
+ "region": "Overijssel",
+ "region_long": "heel Zwolle en omgeving",
+ "area": "Zwolle en omgeving",
+ "area_long": "heel Zwolle en omgeving",
+ "geo_region": "NL-OV",
+ "place": "Zwolle",
+ "geo": [
+  52.516,
+  6.083
+ ],
+ "theme": "#1c1917",
+ "accent": "#b4350f",
+ "og": "/assets/og-lachgas-zwolle.png",
+ "logo": "/assets/icon-512.png",
+ "apple": "/assets/apple-touch-icon.png",
+ "og_alt": "Lachgas Zwolle: lachgas bestellen in heel Zwolle en omgeving, bezorgd via WhatsApp",
+ "today": "2026-12-28",
+ "month_nl": "december 2026",
+ "indexnow": "593f695b63783ded55ae6249cddd302b",
+ "menu_note": "In Zwolle en de dorpen eromheen meestal binnen 15 tot 25 minuten",
+ "legal_slug": "is-lachgas-legaal-in-nederland",
+ "all_places_label": "Alle wijken en plaatsen rond Zwolle",
+ "coverage_label": "Zwolle en omgeving"
+}

@@ -1,0 +1,53 @@
+{
+ "key": "enschede",
+ "brand": "Lachgas Enschede",
+ "host": "lachgas-enschede.nl",
+ "site": "https://lachgas-enschede.nl",
+ "word": "Enschede",
+ "wa": "31684029780",
+ "wa_display": "+31 6 84029780",
+ "mail": "info@lachgas-enschede.nl",
+ "keyword": "lachgas enschede",
+ "alt_names": [
+  "lachgas-enschede.nl"
+ ],
+ "home_title": "Lachgas Enschede | Lachgas bestellen, bezorgd via WhatsApp",
+ "html_lang": "nl",
+ "hl": "nl",
+ "lang": "nl-NL",
+ "locale": "nl_NL",
+ "country": "NL",
+ "payment": "Contant, Tikkie",
+ "pay_short": "Contant of Tikkie bij levering",
+ "same_as": [],
+ "extra_service": [],
+ "family": "prov",
+ "domain": "https://lachgas-enschede.nl",
+ "area_dirs": [
+  "lachgas-bezorgen"
+ ],
+ "city": "Enschede",
+ "region": "Overijssel",
+ "region_long": "heel Enschede en omgeving",
+ "area": "Enschede en omgeving",
+ "area_long": "heel Enschede en omgeving",
+ "geo_region": "NL-OV",
+ "place": "Enschede",
+ "geo": [
+  52.221,
+  6.894
+ ],
+ "theme": "#1c1917",
+ "accent": "#b4350f",
+ "og": "/assets/og-lachgas-enschede.png",
+ "logo": "/assets/icon-512.png",
+ "apple": "/assets/apple-touch-icon.png",
+ "og_alt": "Lachgas Enschede: lachgas bestellen in heel Enschede en omgeving, bezorgd via WhatsApp",
+ "today": "2026-12-28",
+ "month_nl": "december 2026",
+ "indexnow": "89b793bffb39e3b0ccbf74806ffed345",
+ "menu_note": "In Enschede en de Twentse buurgemeenten meestal binnen 15 tot 25 minuten",
+ "legal_slug": "is-lachgas-legaal-in-nederland",
+ "all_places_label": "Alle wijken en plaatsen rond Enschede",
+ "coverage_label": "Enschede en omgeving"
+}

@@ -1,0 +1,53 @@
+{
+ "key": "breda",
+ "brand": "Lachgas Breda",
+ "host": "lachgas-breda.nl",
+ "site": "https://lachgas-breda.nl",
+ "word": "Breda",
+ "wa": "31684029780",
+ "wa_display": "+31 6 84029780",
+ "mail": "info@lachgas-breda.nl",
+ "keyword": "lachgas breda",
+ "alt_names": [
+  "lachgas-breda.nl"
+ ],
+ "home_title": "Lachgas Breda | Lachgas bestellen, bezorgd via WhatsApp",
+ "html_lang": "nl",
+ "hl": "nl",
+ "lang": "nl-NL",
+ "locale": "nl_NL",
+ "country": "NL",
+ "payment": "Contant, Tikkie",
+ "pay_short": "Contant of Tikkie bij levering",
+ "same_as": [],
+ "extra_service": [],
+ "family": "prov",
+ "domain": "https://lachgas-breda.nl",
+ "area_dirs": [
+  "lachgas-bezorgen"
+ ],
+ "city": "Breda",
+ "region": "Noord-Brabant",
+ "region_long": "heel Breda en omgeving",
+ "area": "Breda en omgeving",
+ "area_long": "heel Breda en omgeving",
+ "geo_region": "NL-NB",
+ "place": "Breda",
+ "geo": [
+  51.589,
+  4.776
+ ],
+ "theme": "#1c1917",
+ "accent": "#b4350f",
+ "og": "/assets/og-lachgas-breda.png",
+ "logo": "/assets/icon-512.png",
+ "apple": "/assets/apple-touch-icon.png",
+ "og_alt": "Lachgas Breda: lachgas bestellen in heel Breda en omgeving, bezorgd via WhatsApp",
+ "today": "2026-12-28",
+ "month_nl": "december 2026",
+ "indexnow": "d38358e5e3471ea8295cf2b0c39fb0f3",
+ "menu_note": "In Breda en de dorpen eromheen meestal binnen 15 tot 25 minuten",
+ "legal_slug": "is-lachgas-legaal-in-nederland",
+ "all_places_label": "Alle wijken en plaatsen rond Breda",
+ "coverage_label": "Breda en omgeving"
+}

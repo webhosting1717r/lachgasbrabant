@@ -1,0 +1,53 @@
+{
+ "key": "brussel",
+ "brand": "Lachgas Brussel",
+ "host": "lachgasbrussel.be",
+ "site": "https://lachgasbrussel.be",
+ "word": "Brussel",
+ "wa": "31684029780",
+ "wa_display": "+31 6 84029780",
+ "mail": "info@lachgasbrussel.be",
+ "keyword": "lachgas brussel",
+ "alt_names": [
+  "lachgasbrussel.be"
+ ],
+ "home_title": "Lachgas Brussel | Lachgas bestellen, bezorgd via WhatsApp",
+ "html_lang": "nl-BE",
+ "hl": "nl-BE",
+ "lang": "nl-BE",
+ "locale": "nl_BE",
+ "country": "BE",
+ "payment": "Contant, Payconiq",
+ "pay_short": "Contant of Payconiq bij levering",
+ "same_as": [],
+ "extra_service": [],
+ "family": "prov",
+ "domain": "https://lachgasbrussel.be",
+ "area_dirs": [
+  "lachgas-bezorgen"
+ ],
+ "city": "Brussel",
+ "region": "Brussels Hoofdstedelijk Gewest",
+ "region_long": "heel Brussel",
+ "area": "Brussel",
+ "area_long": "heel Brussel",
+ "geo_region": "BE-BRU",
+ "place": "Brussel",
+ "geo": [
+  50.847,
+  4.352
+ ],
+ "theme": "#1c1917",
+ "accent": "#b4350f",
+ "og": "/assets/og-lachgas-brussel.png",
+ "logo": "/assets/icon-512.png",
+ "apple": "/assets/apple-touch-icon.png",
+ "og_alt": "Lachgas Brussel: lachgas bestellen in heel Brussel, bezorgd via WhatsApp",
+ "today": "2026-12-28",
+ "month_nl": "december 2026",
+ "indexnow": "024b662b9adc760459711e36049ff3bf",
+ "menu_note": "In alle 19 Brusselse gemeenten meestal binnen 15 tot 25 minuten",
+ "legal_slug": "is-lachgas-legaal-in-belgie",
+ "all_places_label": "Alle gemeenten en wijken van Brussel",
+ "coverage_label": "Heel Brussel"
+}

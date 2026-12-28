@@ -478,6 +478,8 @@ def upgrade(doc, path, c, stats):
 def sw_version(repo):
     h = hashlib.sha1()
     for root, dirs, files in os.walk(repo):
+        if root == repo:
+            dirs[:] = [d for d in dirs if d != "sites"]  # zustersites in sites/ horen niet bij deze site
         if "/.git" in root or "/_build" in root:
             continue
         for f in sorted(files):
@@ -517,7 +519,7 @@ def apply_cfg(repo, c):
     stats = {"titles": [], "pages": 0, "changed": 0}
     titles = {}
     for root, dirs, files in os.walk(repo):
-        dirs[:] = [d for d in dirs if d not in (".git", "_build", "node_modules")]
+        dirs[:] = [d for d in dirs if d not in (".git", "_build", "node_modules") and not (root == repo and d == "sites")]
         for f in files:
             if not f.endswith(".html"):
                 continue

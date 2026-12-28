@@ -1,10 +1,15 @@
 # -*- coding: utf-8 -*-
-"""Paginabouwers voor lachgasbrabant.nl: zetten contentmodules om in pagina-dicts voor common.render()."""
+"""Paginabouwers: zetten contentmodules om in pagina-dicts voor common.render(). Merk- en regiogegevens komen uit common.CFG."""
 import common as C
 from common import esc, para, section, sec_head, cards, chips, faq, steps, cta, products, page_head, article_body, ICON
 
 AREA_DIR = "/lachgas-bezorgen"
 
+
+
+def inn(x):
+    """'in <naam>' of de eigen voorzetselvorm van een regio of plaats, bijv. 'op de Veluwe' (sleutel in_name)."""
+    return x.get("in_name") or "in " + x["name"]
 
 def area_href(slug):
     return "%s/%s/" % (AREA_DIR, slug)
@@ -52,16 +57,16 @@ class Site:
                    esc(H["card_title"]), "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (esc(k), esc(v)) for k, v in H["card_facts"]), C.wa_link(), ICON["wa"]))
         usp = C.usp_strip(H["usps"])
         reg = section(sec_head("Bezorggebied", H["regions_h2"], H["regions_text"]) + cards([("/bezorggebied/%s/" % r["slug"], r["name"], r["card"], "Bekijk de regio") for r in self.regions], 4, "pin")
-                      + '<div style="margin-top:22px;text-align:center"><a class="btn btn-dark" href="/bezorggebied/">Alle plaatsen in Noord-Brabant</a></div>')
+                      + '<div style="margin-top:22px;text-align:center"><a class="btn btn-dark" href="/bezorggebied/">' + esc(C.CFG["all_places_label"]) + '</a></div>')
         top = section(sec_head("Steden", H["cities_h2"], H["cities_text"]) + chips([self.place_link(s) for s in H["city_slugs"] if s in self.place_by], dark=True), alt=True)
         tanks = section(sec_head("Assortiment", H["tanks_h2"], H["tanks_text"]) + C.product_feature() + products())
         how = section(sec_head("Zo werkt het", H["steps_h2"], H["steps_text"]) + steps(H["steps"]), alt=True)
-        why = section(sec_head("Waarom Lachgas Brabant", H["why_h2"], H["why_text"]) + cards([(h, t, d, m) for h, t, d, m in H["why_cards"]], 3, "shield"))
+        why = section(sec_head("Waarom " + C.BRAND, H["why_h2"], H["why_text"]) + cards([(h, t, d, m) for h, t, d, m in H["why_cards"]], 3, "shield"))
         info_items = [("/informatie/%s/" % h["slug"], h["h1"], h["description"], "Bekijk het thema") for h in self.topic_hubs] + [("/informatie/%s/" % a["slug"], a["h1"], a["description"]) for a in self.articles if a["slug"] in H["info_slugs"]]
         info = section(sec_head("Informatie", H["info_h2"], H["info_text"]) + cards(info_items[:6], 3, "book") + '<div style="margin-top:22px;text-align:center"><a class="btn btn-dark" href="/informatie/">Alle informatie</a></div>', alt=True)
         fq = section('<div class="narrow">' + sec_head("Veelgestelde vragen", H["faq_h2"], H["faq_text"]) + faq(H["faq"]) + '<p style="text-align:center;margin-top:18px"><a href="/veelgestelde-vragen/"><strong>Alle veelgestelde vragen &rarr;</strong></a></p></div>')
         svc_items = [("/service/%s/" % self.svc_by[sl]["slug"], self.svc_by[sl]["h1"], self.svc_by[sl]["description"]) for sl in ("zakelijk-bestellen", "bezorgvoorwaarden", "bestelling-wijzigen-of-annuleren", "veilig-bestellen-oplichting-herkennen") if sl in self.svc_by]
-        svc = section(sec_head("Service", "Zakelijk, voorwaarden en wijzigen", "Voor horeca, verenigingen en organisaties van West-Brabant tot de Kempen: zakelijk bestellen, onze bezorgvoorwaarden en hoe je een bestelling aanpast of annuleert.") + cards(svc_items, 2, "clock")) if svc_items else ""
+        svc = section(sec_head("Service", "Zakelijk, voorwaarden en wijzigen", H.get("svc_text", "Voor horeca, verenigingen en organisaties van West-Brabant tot de Kempen: zakelijk bestellen, onze bezorgvoorwaarden en hoe je een bestelling aanpast of annuleert.")) + cards(svc_items, 2, "clock")) if svc_items else ""
         body = hero + usp + reg + top + tanks + how + why + info + svc + fq + cta()
         self.add(path="/", title=H["title"], description=H["description"], body=body, schemas=[C.faq_schema(H["faq"])], priority="1.0", changefreq="weekly",
                  preload="")
@@ -81,7 +86,7 @@ class Site:
                 + cta())
         self.add(path="/bezorggebied/", title=A["title"], description=A["description"], body=body, priority="0.9", changefreq="weekly",
                  schemas=[C.crumbs_schema([("Home", "/"), ("Bezorggebied", "/bezorggebied/")]), C.faq_schema(A["faq"]),
-                          C.itemlist_schema("Bezorggebied Noord-Brabant", [("/bezorggebied/%s/" % r["slug"], r["name"]) for r in self.regions])])
+                          C.itemlist_schema("Bezorggebied " + C.REGION, [("/bezorggebied/%s/" % r["slug"], r["name"]) for r in self.regions])])
 
     # -- regio-hub ----------------------------------------------------------
     def region_page(self, r):
@@ -90,39 +95,40 @@ class Site:
         crumbs = [("Home", "/"), ("Bezorggebied", "/bezorggebied/"), (r["name"], None)]
         gem = ""
         if r.get("gemeenten"):
-            gem = '<h2 style="margin-top:36px">Gemeenten in %s</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Gemeente</th><th>Kernen waar wij bezorgen</th><th>Levertijd (indicatie)</th></tr></thead><tbody>%s</tbody></table></div>' % (
-                esc(r["name"]), "".join("<tr><td><strong>%s</strong></td><td>%s</td><td>%s</td></tr>" % (esc(g[0]), g[1], esc(g[2])) for g in r["gemeenten"]))
+            kop = r.get("gemeenten_kop") or ["Gemeenten " + inn(r), "Gemeente", "Kernen waar wij bezorgen"]
+            gem = '<h2 style="margin-top:36px">%s</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>%s</th><th>%s</th><th>Levertijd (indicatie)</th></tr></thead><tbody>%s</tbody></table></div>' % (
+                esc(kop[0]), esc(kop[1]), esc(kop[2]), "".join("<tr><td><strong>%s</strong></td><td>%s</td><td>%s</td></tr>" % (esc(g[0]), g[1], esc(g[2])) for g in r["gemeenten"]))
         body = (page_head(crumbs, "Regio", r["h1"], r["lead"])
                 + section('<div class="two"><div class="prose">%s</div><div><h2 style="font-size:1.25rem">Plaatsen in deze regio</h2>%s</div></div>%s' % (para(r["intro"]), chips(pl, dark=True), gem))
-                + section(sec_head("Werkwijze", "Zo bestel je in %s" % r["name"]) + steps(self.home["steps"]), alt=True)
+                + section(sec_head("Werkwijze", "Zo bestel je %s" % inn(r)) + steps(self.home["steps"]), alt=True)
                 + section('<div class="narrow">' + sec_head("Vragen", "Veelgestelde vragen over %s" % r["name"]) + faq(r["faq"]) + "</div>")
-                + section(sec_head("Ook in Brabant", "Andere regio's") + chips([("/bezorggebied/%s/" % x["slug"], x["name"]) for x in self.regions if x["slug"] != r["slug"]] + [("/bezorggebied/", "Heel Noord-Brabant")]), alt=True)
-                + cta(wa_text="Hoi, ik wil graag lachgas bestellen in %s." % r["name"]))
+                + section(sec_head("Ook in " + C.WORD, "Andere regio's") + chips([("/bezorggebied/%s/" % x["slug"], x["name"]) for x in self.regions if x["slug"] != r["slug"]] + [("/bezorggebied/", C.CFG["coverage_label"])]), alt=True)
+                + cta(wa_text="Hoi, ik wil graag lachgas bestellen %s." % inn(r)))
         self.add(path=path, title=r["title"], description=r["description"], body=body, priority="0.9", changefreq="weekly",
-                 schemas=[C.crumbs_schema([("Home", "/"), ("Bezorggebied", "/bezorggebied/"), (r["name"], path)]), C.service_schema("Lachgas bezorgen in %s" % r["name"], r["description"], path, r["name"], "AdministrativeArea"), C.faq_schema(r["faq"]),
-                          C.itemlist_schema("Plaatsen in %s" % r["name"], pl)])
+                 schemas=[C.crumbs_schema([("Home", "/"), ("Bezorggebied", "/bezorggebied/"), (r["name"], path)]), C.service_schema("Lachgas bezorgen %s" % inn(r), r["description"], path, r["name"], "AdministrativeArea"), C.faq_schema(r["faq"]),
+                          C.itemlist_schema("Plaatsen %s" % inn(r), pl)])
 
     # -- plaatspagina ----------------------------------------------------------
     def place_page(self, p):
         path = area_href(p["slug"])
         r = self.region_by[p["region"]]
         crumbs = [("Home", "/"), ("Bezorggebied", "/bezorggebied/"), (r["name"], "/bezorggebied/%s/" % r["slug"]), (p["name"], None)]
-        facts = [("Regio", r["name"]), ("Levertijd", p["levertijd"]), ("Bestellen", "24/7 via WhatsApp"), ("Betalen", "Contant of Tikkie bij levering")]
+        facts = [("Regio", r["name"]), ("Levertijd", p["levertijd"]), ("Bestellen", "24/7 via WhatsApp"), ("Betalen", C.CFG["pay_short"])]
         if p.get("gemeente") and p["gemeente"] != p["name"]:
             facts.insert(1, ("Gemeente", p["gemeente"]))
-        side = ('<aside class="hero-card" style="position:sticky;top:84px"><h2>Lachgas bezorgen in %s</h2><dl>%s</dl><a class="btn btn-wa" href="%s" target="_blank" rel="noopener">%s WhatsApp ons</a></aside>'
-                % (esc(p["name"]), "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (esc(k), esc(v)) for k, v in facts), C.wa_link("Hoi, ik wil graag lachgas bestellen in %s." % p["name"]), ICON["wa"]))
-        intro = para(p["intro"]) + '<p><strong>%s in %s:</strong> %s.</p>' % ("Wijken en buurten" if p.get("kind") in ("stad", "wijk") else "Kernen en buurten", esc(p["name"]), esc((p.get("kernen") or p.get("wijken", "")).rstrip(".")))
+        side = ('<aside class="hero-card" style="position:sticky;top:84px"><h2>Lachgas bezorgen %s</h2><dl>%s</dl><a class="btn btn-wa" href="%s" target="_blank" rel="noopener">%s WhatsApp ons</a></aside>'
+                % (esc(inn(p)), "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (esc(k), esc(v)) for k, v in facts), C.wa_link("Hoi, ik wil graag lachgas bestellen %s." % inn(p)), ICON["wa"]))
+        intro = para(p["intro"]) + '<p><strong>%s %s:</strong> %s.</p>' % ("Wijken en buurten" if p.get("kind") in ("stad", "wijk") else "Kernen en buurten", esc(inn(p)), esc((p.get("kernen") or p.get("wijken", "")).rstrip(".")))
         near = [self.place_link(s) for s in p["nearby"] if s in self.place_by] + [("/bezorggebied/%s/" % r["slug"], "Heel %s" % r["name"])]
         body = (page_head(crumbs, "Bezorggebied", p["h1"], p["lead"])
                 + section('<div class="two"><div class="prose">%s</div>%s</div>' % (intro, side))
-                + section(sec_head("Assortiment", "Lachgastanks in %s" % p["name"], "Verzegeld geleverd, prijs vooraf bevestigd via WhatsApp.") + products(), alt=True)
-                + section('<div class="narrow">' + sec_head("Vragen", "Veelgestelde vragen over lachgas in %s" % p["name"]) + faq(p["faq"]) + "</div>")
+                + section(sec_head("Assortiment", "Lachgastanks %s" % inn(p), "Verzegeld geleverd, prijs vooraf bevestigd via WhatsApp.") + products(), alt=True)
+                + section('<div class="narrow">' + sec_head("Vragen", "Veelgestelde vragen over lachgas %s" % inn(p)) + faq(p["faq"]) + "</div>")
                 + section(sec_head("In de buurt", "Wij bezorgen ook hier") + chips(near), alt=True)
-                + cta(wa_text="Hoi, ik wil graag lachgas bestellen in %s." % p["name"]))
+                + cta(wa_text="Hoi, ik wil graag lachgas bestellen %s." % inn(p)))
         self.add(path=path, title=p["title"], description=p["description"], body=body, priority="0.8", changefreq="weekly",
                  schemas=[C.crumbs_schema([("Home", "/"), ("Bezorggebied", "/bezorggebied/"), (r["name"], "/bezorggebied/%s/" % r["slug"]), (p["name"], path)]),
-                          dict(C.service_schema("Lachgas bezorgen in %s" % p["name"], p["description"], path, p["name"], "City"), **({"areaServed": {"@type": "City", "name": p["name"], "geo": {"@type": "GeoCoordinates", "latitude": p["lat"], "longitude": p["lon"]}}} if p.get("lat") else {})),
+                          dict(C.service_schema("Lachgas bezorgen %s" % inn(p), p["description"], path, p["name"], "City"), **({"areaServed": {"@type": "City", "name": p["name"], "geo": {"@type": "GeoCoordinates", "latitude": p["lat"], "longitude": p["lon"]}}} if p.get("lat") else {})),
                           C.faq_schema(p["faq"])])
 
     # -- informatie ----------------------------------------------------------
@@ -166,7 +172,7 @@ class Site:
                 + section('<div class="narrow">' + sec_head("Vragen", "Veelgestelde vragen") + faq(s["faq"]) + "</div>", alt=True)
                 + (section(sec_head("Verder lezen", "Gerelateerde pagina's") + chips(rel)) if rel else "") + cta())
         self.add(path=path, title=s["title"], description=s["description"], body=body, priority="0.8",
-                 schemas=[C.crumbs_schema([("Home", "/"), ("Service", "/service/"), (s["h1"], path)]), C.service_schema(s["h1"], s["description"], path, "Noord-Brabant", "AdministrativeArea"), C.faq_schema(s["faq"])])
+                 schemas=[C.crumbs_schema([("Home", "/"), ("Service", "/service/"), (s["h1"], path)]), C.service_schema(s["h1"], s["description"], path, *C.service_area()), C.faq_schema(s["faq"])])
 
     def service_index(self):
         S = self.pages["SERVICE_INDEX"]
@@ -188,7 +194,7 @@ class Site:
     def tank_page(self, t):
         path = "/lachgas-tanks/%s/" % t["slug"]
         crumbs = [("Home", "/"), ("Lachgas tanks", "/lachgas-tanks/"), (t["h1"], None)]
-        photo = ('<div class="pf-img"><img src="/assets/lachgastank-2kg.webp" srcset="/assets/lachgastank-2kg-300.webp 300w, /assets/lachgastank-2kg.webp 480w" sizes="200px" width="480" height="640" alt="Verzegelde lachgastank 2KG van Lachgas Brabant" loading="lazy" decoding="async"></div>') if t["slug"] == "2kg" else ""
+        photo = ('<div class="pf-img"><img src="/assets/lachgastank-2kg.webp" srcset="/assets/lachgastank-2kg-300.webp 300w, /assets/lachgastank-2kg.webp 480w" sizes="200px" width="480" height="640" alt="Verzegelde lachgastank 2KG van ' + esc(C.BRAND) + '" loading="lazy" decoding="async"></div>') if t["slug"] == "2kg" else ""
         facts = '<aside class="hero-card" style="position:sticky;top:84px">' + photo + '<h2>%s</h2><dl>%s</dl><a class="btn btn-wa" href="%s" target="_blank" rel="noopener">%s Bestel via WhatsApp</a></aside>' % (
             esc(t["h1"]), "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (esc(k), esc(v)) for k, v in t["facts"]), C.wa_link("Hoi, ik wil graag een %s bestellen." % t["h1"].lower()), ICON["wa"])
         body = (page_head(crumbs, "Lachgastank", t["h1"], t["lead"]) + section('<div class="two">%s%s</div>' % (article_body(t["sections"], t.get("note"), with_toc=False), facts))
@@ -233,8 +239,8 @@ class Site:
     def contact_page(self):
         P = self.pages["CONTACT"]
         body = (page_head([("Home", "/"), ("Contact", None)], "Contact", P["h1"], P["lead"])
-                + section('<div class="two"><div class="prose">%s</div><aside class="hero-card"><h2>Direct contact</h2><dl><div><dt>WhatsApp</dt><dd>%s</dd></div><div><dt>E-mail</dt><dd><a href="mailto:%s" style="color:#fff">%s</a></dd></div><div><dt>Bereikbaar</dt><dd>24 uur per dag, 7 dagen per week</dd></div><div><dt>Regio</dt><dd>Heel Noord-Brabant</dd></div></dl><a class="btn btn-wa" href="%s" target="_blank" rel="noopener">%s Open WhatsApp</a></aside></div>'
-                          % (para(P["intro"]), C.WA_DISPLAY, C.EMAIL, C.EMAIL, C.wa_link(), ICON["wa"]))
+                + section('<div class="two"><div class="prose">%s</div><aside class="hero-card"><h2>Direct contact</h2><dl><div><dt>WhatsApp</dt><dd>%s</dd></div><div><dt>E-mail</dt><dd><a href="mailto:%s" style="color:#fff">%s</a></dd></div><div><dt>Bereikbaar</dt><dd>24 uur per dag, 7 dagen per week</dd></div><div><dt>Regio</dt><dd>%s</dd></div></dl><a class="btn btn-wa" href="%s" target="_blank" rel="noopener">%s Open WhatsApp</a></aside></div>'
+                          % (para(P["intro"]), C.WA_DISPLAY, C.EMAIL, C.EMAIL, esc(C.CFG["coverage_label"]), C.wa_link(), ICON["wa"]))
                 + section('<div class="narrow">' + sec_head("Vragen", "Veelgestelde vragen over contact en bestellen") + faq(P["faq"]) + "</div>", alt=True))
         self.add(path="/contact/", title=P["title"], description=P["description"], body=body, priority="0.7",
                  schemas=[C.crumbs_schema([("Home", "/"), ("Contact", "/contact/")]), {"@context": "https://schema.org", "@type": "ContactPage", "name": P["title"], "url": C.SITE + "/contact/", "mainEntity": {"@id": C.SITE + "/#business"}}, C.faq_schema(P["faq"])])
@@ -243,20 +249,20 @@ class Site:
         groups = [("Hoofdpagina's", [("/", "Home"), ("/bezorggebied/", "Bezorggebied"), ("/lachgas-tanks/", "Lachgas tanks"), ("/informatie/", "Informatie"), ("/service/", "Service"), ("/veelgestelde-vragen/", "Veelgestelde vragen"), ("/over-ons/", "Over ons"), ("/contact/", "Contact")]),
                   ("Regio's", [("/bezorggebied/%s/" % r["slug"], r["name"]) for r in self.regions])]
         for r in self.regions:
-            groups.append(("Plaatsen in %s" % r["name"], [self.place_link(s) for s in r["places"] if s in self.place_by]))
+            groups.append(("Plaatsen %s" % inn(r), [self.place_link(s) for s in r["places"] if s in self.place_by]))
         groups += [("Lachgas tanks", [("/lachgas-tanks/%s/" % t["slug"], t["h1"]) for t in self.tanks["TANKS"]]),
                    ("Informatie", [("/informatie/%s/" % a["slug"], a["h1"]) for a in self.articles]),
                    ("Service", [("/service/%s/" % s["slug"], s["h1"]) for s in self.services]),
                    ("Veelgestelde vragen", [("/veelgestelde-vragen/%s/" % t["slug"], t["h1"]) for t in self.faq_topics]),
                    ("Juridisch", [("/algemene-voorwaarden/", "Algemene voorwaarden"), ("/privacy/", "Privacyverklaring")])]
         inner = "".join('<h2 style="font-size:1.25rem;margin-top:26px">%s</h2><ul style="columns:2;column-gap:24px">%s</ul>' % (esc(h), "".join('<li><a href="%s">%s</a></li>' % (u, esc(n)) for u, n in items)) for h, items in groups)
-        body = page_head([("Home", "/"), ("Sitemap", None)], "Overzicht", "Sitemap", "Alle pagina's van Lachgas Brabant op een rij.") + section('<div class="prose" style="max-width:900px">%s<p style="margin-top:20px"><a href="/sitemap.xml">XML-sitemap voor zoekmachines</a></p></div>' % inner)
-        self.add(path="/sitemap/", title="Sitemap | Lachgas Brabant", description="Overzicht van alle pagina's van Lachgas Brabant: bezorggebied per regio en plaats, lachgastanks, informatie, service en veelgestelde vragen.", body=body, priority="0.3",
+        body = page_head([("Home", "/"), ("Sitemap", None)], "Overzicht", "Sitemap", "Alle pagina's van %s op een rij." % C.BRAND) + section('<div class="prose" style="max-width:900px">%s<p style="margin-top:20px"><a href="/sitemap.xml">XML-sitemap voor zoekmachines</a></p></div>' % inner)
+        self.add(path="/sitemap/", title="Sitemap | " + C.BRAND, description="Overzicht van alle pagina's van " + C.BRAND + ": bezorggebied per regio en plaats, lachgastanks, informatie, service en veelgestelde vragen.", body=body, priority="0.3",
                  schemas=[C.crumbs_schema([("Home", "/"), ("Sitemap", "/sitemap/")])])
 
     def not_found(self):
         body = page_head([("Home", "/"), ("Pagina niet gevonden", None)], "404", "Pagina niet gevonden", "Deze pagina bestaat niet (meer). Kies hieronder waar je heen wilt.") + section(chips([("/", "Home"), ("/bezorggebied/", "Bezorggebied"), ("/lachgas-tanks/", "Lachgas tanks"), ("/informatie/", "Informatie"), ("/veelgestelde-vragen/", "Veelgestelde vragen"), ("/contact/", "Contact")], dark=True)) + cta()
-        self.add(path="/404.html", title="Pagina niet gevonden | Lachgas Brabant", description="De opgevraagde pagina bestaat niet. Ga terug naar de homepage van Lachgas Brabant of kies een van de hoofdpagina's.", body=body, robots="noindex,follow", sitemap=False)
+        self.add(path="/404.html", title="Pagina niet gevonden | " + C.BRAND, description="De opgevraagde pagina bestaat niet. Ga terug naar de homepage van " + C.BRAND + " of kies een van de hoofdpagina's.", body=body, robots="noindex,follow", sitemap=False)
 
     # -- alles ---------------------------------------------------------------
     # -- thema-hub ------------------------------------------------------------
