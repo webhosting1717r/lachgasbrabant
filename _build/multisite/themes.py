@@ -17,7 +17,35 @@ PALETTES = {
 }
 
 ROOT_CSS = (":root{--paper:%(paper)s;--dot:%(dot)s;--ink:%(ink)s;--ink-2:%(ink2)s;--muted:%(muted)s;--line:%(ink)s;--brand:%(brand)s;"
-            "--brand-text:%(brand_text)s;--brand-2:%(brand2)s;--pop:%(pop)s;--soft:%(soft)s;--pop-soft:%(pop_soft)s}")
+            "--brand-text:%(brand_text)s;--brand-2:%(brand2)s;--pop:%(pop)s;--soft:%(soft)s;--pop-soft:%(pop_soft)s;"
+            "--sc-soft:%(sc_soft)s;--sc-paper:%(sc_paper)s;--sc-white:%(sc_white)s;--sc-brand2:%(sc_brand2)s;--sc-ink:%(sc_ink)s;"
+            "--star:%(star)s;--squiggle:%(squiggle)s}")
+
+
+def _uri(svg):
+    """Een svg als data-uri voor in css."""
+    return 'url("data:image/svg+xml,%s")' % svg.replace("#", "%23").replace("<", "%3C").replace(">", "%3E").replace(" ", "%20")
+
+
+def scallop(fill, stroke):
+    """Tegel van 48x28 met een halve cirkel: naast elkaar herhaald geeft dat een wolkrand (bobbels omhoog)."""
+    return _uri("<svg xmlns='http://www.w3.org/2000/svg' width='48' height='28' viewBox='0 0 48 28'>"
+                "<path d='M0 26a24 24 0 0 1 48 0v2H0z' fill='%s'/><path d='M0 26a24 24 0 0 1 48 0' fill='none' stroke='%s' stroke-width='3'/></svg>" % (fill, stroke))
+
+
+def star(fill, stroke):
+    return _uri("<svg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -2 28 28'>"
+                "<path d='M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z' fill='%s' stroke='%s' stroke-width='2' stroke-linejoin='round'/></svg>" % (fill, stroke))
+
+
+def squiggle(stroke):
+    return _uri("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12'>"
+                "<path d='M2 8c10-8 20-8 30 0s20 8 30 0 20-8 30 0 20 8 26 0' fill='none' stroke='%s' stroke-width='4' stroke-linecap='round'/></svg>" % stroke)
+
+
+def decorations(p):
+    return dict(sc_soft=scallop(p["soft"], p["ink"]), sc_paper=scallop(p["paper"], p["ink"]), sc_white=scallop("#fff", p["ink"]),
+                sc_brand2=scallop(p["brand2"], p["ink"]), sc_ink=scallop(p["ink"], p["pop"]), star=star(p["pop"], p["ink"]), squiggle=squiggle(p["brand2"]))
 
 FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="3" y="3" width="58" height="58" rx="16" fill="%(brand)s" stroke="%(ink)s" stroke-width="4"/>'
            '<path d="M21 15h8.6v26.4H45V49H21z" fill="#fff" stroke="%(ink)s" stroke-width="3" stroke-linejoin="round"/>'
@@ -27,5 +55,5 @@ FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x=
 def theme_json(key):
     """Extra sleutels voor site.json van een site met cartoonstijl."""
     p = dict(PALETTES[key], style="cartoon")
-    return {"style": "cartoon", "theme": p["brand"], "accent": p["brand"], "bg": p["paper"], "extra_css": ROOT_CSS % p,
+    return {"style": "cartoon", "theme": p["brand"], "accent": p["brand"], "bg": p["paper"], "extra_css": ROOT_CSS % dict(p, **decorations(p)),
             "favicon_svg": FAVICON % p, "palette": p}

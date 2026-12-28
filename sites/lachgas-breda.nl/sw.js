@@ -1,5 +1,5 @@
 /* Service worker: statische bestanden cache-first, pagina's stale-while-revalidate. Versie wisselt per build. */
-var VERSION = "0994274fab";
+var VERSION = "2e6cedee78";
 var STATIC = "static-" + VERSION, PAGES = "pages-" + VERSION;
 var PRECACHE = ["/","/js/site.js","/js/nav.js","/fonts/baloo2.woff2","/fonts/nunito.woff2"];
 var PAGE_LIMIT = 150;

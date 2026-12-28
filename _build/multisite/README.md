@@ -88,7 +88,10 @@ de eigen `_build/` om ter plekke opnieuw te bouwen met `python3 _build/build.py`
 Drie sites hebben een eigen, cartoonachtige stijl, zodat ze niet als kopie van lachgasbrabant.nl ogen: lachgas-breda.nl
 (hemelsblauw met geel en koraal), lachgas-overijssel.nl (mandarijn met druif en citroen) en lachgas-gelderland.nl (framboos met
 turkoois en geel). De stijl bestaat uit dikke omlijningen, harde slagschaduwen, ronde vormen, stickerachtige labels en de
-lettertypen Baloo 2 (koppen, knoppen) en Nunito (lopende tekst), beide zelf gehost. Het thema wordt via
+lettertypen Baloo 2 (koppen, knoppen) en Nunito (lopende tekst), beide zelf gehost. Eigen vormtaal die de opbouw van lachgasbrabant.nl loslaat: een zwevende
+capsule-navigatie, wolkranden tussen secties, een tekstballon als infokaart, zonnestralen achter de call-to-action, krabbels onder
+koppen, sterretjes in de hero, stickerbadges op de stappen en afwisselend gekleurde tegels en chips. De wolkranden, ster en krabbel
+zijn svg-data-uri's die `themes.py` per palet aanmaakt en als css-variabelen meegeeft. Het thema wordt via
 `extra_json=theme_json("<key>")` aan het profiel gehangen (`themes.py`). Bij het samenstellen van zo'n site:
 
 - vervangt `multisite.py` de stylesheet door `styles/cartoon.css` en de fontdefinities door `styles/cartoon_fonts.css`, en zet het
