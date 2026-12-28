@@ -1,6 +1,6 @@
 # Zustersites van lachgasbrabant.nl
 
-Deze map bouwt tien zustersites uit dezelfde generator en dezelfde generieke inhoud als lachgasbrabant.nl,
+Deze map bouwt elf zustersites uit dezelfde generator en dezelfde generieke inhoud als lachgasbrabant.nl,
 maar met eigen merknaam, gebied, plaatsen, gemeenten en (voor Brussel) Belgisch recht.
 
 | Site | Sleutel | Gebied | Hulporganisatie | Uitvoer |
@@ -14,6 +14,7 @@ maar met eigen merknaam, gebied, plaatsen, gemeenten en (voor Brussel) Belgisch 
 | lachgas-breda.nl | `breda` | Breda en omgeving | Novadic-Kentron | `sites/lachgas-breda.nl/` |
 | lachgas-enschede.nl | `enschede` | Enschede en omgeving | Tactus | `sites/lachgas-enschede.nl/` |
 | lachgaszwolle.nl | `zwolle` | Zwolle en omgeving | Tactus | `sites/lachgaszwolle.nl/` |
+| lachgas-arnhem.nl | `arnhem` | Arnhem en omgeving | IrisZorg | `sites/lachgas-arnhem.nl/` |
 | lachgasbrussel.be | `brussel` | Brussels Hoofdstedelijk Gewest | De DrugLijn | `sites/lachgasbrussel.be/` |
 
 ## Hoe het in elkaar zit

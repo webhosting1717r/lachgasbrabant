@@ -1,0 +1,53 @@
+{
+ "key": "arnhem",
+ "brand": "Lachgas Arnhem",
+ "host": "lachgas-arnhem.nl",
+ "site": "https://lachgas-arnhem.nl",
+ "word": "Arnhem",
+ "wa": "31684029780",
+ "wa_display": "+31 6 84029780",
+ "mail": "info@lachgas-arnhem.nl",
+ "keyword": "lachgas arnhem",
+ "alt_names": [
+  "lachgas-arnhem.nl"
+ ],
+ "home_title": "Lachgas Arnhem | Lachgas bestellen, bezorgd via WhatsApp",
+ "html_lang": "nl",
+ "hl": "nl",
+ "lang": "nl-NL",
+ "locale": "nl_NL",
+ "country": "NL",
+ "payment": "Contant, Tikkie",
+ "pay_short": "Contant of Tikkie bij levering",
+ "same_as": [],
+ "extra_service": [],
+ "family": "prov",
+ "domain": "https://lachgas-arnhem.nl",
+ "area_dirs": [
+  "lachgas-bezorgen"
+ ],
+ "city": "Arnhem",
+ "region": "Gelderland",
+ "region_long": "heel Arnhem en omgeving",
+ "area": "Arnhem en omgeving",
+ "area_long": "heel Arnhem en omgeving",
+ "geo_region": "NL-GE",
+ "place": "Arnhem",
+ "geo": [
+  51.985,
+  5.899
+ ],
+ "theme": "#1c1917",
+ "accent": "#b4350f",
+ "og": "/assets/og-lachgas-arnhem.png",
+ "logo": "/assets/icon-512.png",
+ "apple": "/assets/apple-touch-icon.png",
+ "og_alt": "Lachgas Arnhem: lachgas bestellen in heel Arnhem en omgeving, bezorgd via WhatsApp",
+ "today": "2026-12-28",
+ "month_nl": "december 2026",
+ "indexnow": "56410ef45949a82bb965bee079a72da2",
+ "menu_note": "In Arnhem en de buurgemeenten meestal binnen 15 tot 25 minuten",
+ "legal_slug": "is-lachgas-legaal-in-nederland",
+ "all_places_label": "Alle wijken en plaatsen rond Arnhem",
+ "coverage_label": "Arnhem en omgeving"
+}
