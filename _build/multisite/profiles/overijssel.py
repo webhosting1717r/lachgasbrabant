@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from _base import make
+from _base import make, theme_json
 
 PROFILE = make(
     "overijssel", "lachgas-overijssel.nl", "Overijssel", "Overijssel", "Overijsselse", "Overijssel", "NL-OV", "Overijssel", "tactus",
@@ -50,4 +50,5 @@ PROFILE = make(
         "BUSY2": "carnaval, Koningsdag, Oud en Nieuw of een groot evenement",
         "BUSY1": "carnaval, Koningsdag en de jaarwisseling",
     },
+    extra_json=theme_json("overijssel"),
 )

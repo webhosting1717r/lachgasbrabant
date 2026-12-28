@@ -34,8 +34,8 @@
  "geo_region": "NL-OV",
  "place": "Overijssel",
  "geo": null,
- "theme": "#1c1917",
- "accent": "#b4350f",
+ "theme": "#1e1b4b",
+ "accent": "#4338ca",
  "og": "/assets/og-lachgas-overijssel.png",
  "logo": "/assets/icon-512.png",
  "apple": "/assets/apple-touch-icon.png",
@@ -46,5 +46,26 @@
  "menu_note": "In Enschede, Zwolle, Deventer en Hengelo meestal binnen 15 tot 25 minuten",
  "legal_slug": "is-lachgas-legaal-in-nederland",
  "all_places_label": "Alle plaatsen in Overijssel",
- "coverage_label": "Heel Overijssel"
+ "coverage_label": "Heel Overijssel",
+ "bg": "#f6f7fd",
+ "extra_css": ":root{--bg:#f6f7fd;--line:#dde1f3;--brand:#4338ca;--brand-2:#6366f1;--brand-soft:#e4e6fb;--dark:#1e1b4b;--ink:#17163a;--ink-2:#3b3a63;--muted:#6b6a8f}.hdr{background:rgba(246,247,253,.92);border-top:3px solid transparent;border-image:linear-gradient(90deg,var(--brand),var(--brand-2),#facc15) 1}.hero{background:linear-gradient(180deg,#fff 0%,#e9ebfa 100%)}.hero-card{background:linear-gradient(160deg,var(--dark) 0%,#312e81 100%)}.phead{background:linear-gradient(135deg,var(--dark) 0%,#312e81 100%)}.hero-card::after,.phead::before{background:radial-gradient(circle,rgba(250,204,21,.42),transparent 70%)}.checks li::before,.tag{background:var(--brand)}.notice{border-color:#c3c7f0}a.card:hover{box-shadow:0 14px 34px rgba(30,27,75,.12)}.sec-head .tag{background:linear-gradient(90deg,var(--brand),var(--brand-2))}.usp>div{border-top:3px solid var(--brand-2)}.usp .ico{border:0;padding:0;width:44px;height:44px;border-radius:12px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center}",
+ "palette": {
+  "bg": "#f6f7fd",
+  "line": "#dde1f3",
+  "brand": "#4338ca",
+  "brand2": "#6366f1",
+  "soft": "#e4e6fb",
+  "dark": "#1e1b4b",
+  "dark2": "#312e81",
+  "ink": "#17163a",
+  "ink2": "#3b3a63",
+  "muted": "#6b6a8f",
+  "hdr": "rgba(246,247,253,.92)",
+  "hero_to": "#e9ebfa",
+  "glow": "rgba(250,204,21,.42)",
+  "accent": "#facc15",
+  "notice": "#c3c7f0",
+  "shadow": "rgba(30,27,75,.12)",
+  "pill": "#4b478a"
+ }
 }

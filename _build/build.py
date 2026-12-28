@@ -39,8 +39,8 @@ def write(rel, data, binary=False):
     with open(p, "wb" if binary else "w", **({} if binary else {"encoding": "utf-8"})) as f: f.write(data)
 
 
-FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#b4350f"/>'
-           '<path d="M21 15h8.6v26.4H45V49H21z" fill="#fff"/></svg>')
+FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="%s"/>'
+           '<path d="M21 15h8.6v26.4H45V49H21z" fill="#fff"/></svg>') % C.CFG.get("accent", "#b4350f")
 
 
 def main():
@@ -69,7 +69,7 @@ def main():
     write("CNAME", C.CFG["host"] + "\n")
     write("favicon.svg", FAVICON)
     write("manifest.webmanifest", json.dumps({"name": C.BRAND, "short_name": C.BRAND, "description": "%s: lachgastanks bezorgd in %s, bestellen via WhatsApp." % (C.BRAND, C.AREA_LONG), "id": "/", "start_url": "/", "scope": "/", "display": "standalone",
-                                             "background_color": "#fbfaf8", "theme_color": C.THEME, "lang": C.CFG["html_lang"], "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, indent=2) + "\n")
+                                             "background_color": C.CFG.get("bg", "#fbfaf8"), "theme_color": C.THEME, "lang": C.CFG["html_lang"], "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, indent=2) + "\n")
     write(C.INDEXNOW_KEY + ".txt", C.INDEXNOW_KEY)
     # llms.txt + llms-full.txt
     idx = ["# %s" % C.BRAND, "", "> %s bezorgt lachgastanks aan volwassenen (18+) in %s. Bestellen via WhatsApp, prijs vooraf bevestigd, betalen bij levering." % (C.BRAND, C.AREA_LONG), "",

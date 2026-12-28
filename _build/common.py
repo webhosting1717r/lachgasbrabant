@@ -49,6 +49,7 @@ LANG = CFG["lang"]
 CSS = open(os.path.join(HERE, "site.css"), encoding="utf-8").read()
 CSS = re.sub(r"/\*.*?\*/", "", CSS, flags=re.S)
 CSS = re.sub(r"\s*\n\s*", "", CSS).replace(": ", ":").replace(" {", "{").replace("{ ", "{")
+CSS += CFG.get("extra_css", "")  # optioneel kleurthema per site (themes.py); leeg voor de standaardstijl
 FONTS = open(os.path.join(HERE, "fonts.css"), encoding="utf-8").read().strip()
 
 NAV = [("/bezorggebied/", "Bezorggebied"), ("/lachgas-tanks/", "Lachgas tanks"), ("/informatie/", "Informatie"),

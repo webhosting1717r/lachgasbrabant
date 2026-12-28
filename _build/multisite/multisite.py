@@ -276,6 +276,10 @@ def assemble_site(key):
     render_content(key, os.path.join(site, "_build", "content"))
     # statische bestanden
     shutil.copytree(os.path.join(ROOT, "assets"), os.path.join(site, "assets"), ignore=shutil.ignore_patterns("og-lachgas-*.png"))
+    brand_dir = os.path.join(HERE, "brand", key)  # iconen in de themakleur (make_icons.py); anders de Brabant-iconen
+    if os.path.isdir(brand_dir):
+        for f in os.listdir(brand_dir):
+            shutil.copyfile(os.path.join(brand_dir, f), os.path.join(site, "assets", f))
     og = os.path.join(HERE, "og", "og-lachgas-%s.png" % key)
     if os.path.exists(og):
         shutil.copyfile(og, os.path.join(site, prof["site_json"]["og"].lstrip("/")))
@@ -351,7 +355,7 @@ def check_brabant():
     diffs = []
     tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split()
     for rel in tracked:
-        if rel.startswith("_build/") or rel in (".vercelignore",):
+        if rel.startswith(("_build/", "sites/")) or rel in (".vercelignore",):
             continue
         a = os.path.join(ROOT, rel); b = os.path.join(tmp, rel)
         if not os.path.exists(b):

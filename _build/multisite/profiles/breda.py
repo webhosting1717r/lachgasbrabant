@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from _base import make
+from _base import make, theme_json
 
 PROFILE = make(
     "breda", "lachgas-breda.nl", "Breda", "Breda en omgeving", "Brabantse", "Noord-Brabant", "NL-NB", "Breda", "novadic",
@@ -54,4 +54,5 @@ PROFILE = make(
         "BUSY1": "carnaval, Koningsdag en de jaarwisseling",
     },
     forbidden=[r"heel Noord-Brabant", r"alle 56 gemeenten"],
+    extra_json=theme_json("breda"),
 )

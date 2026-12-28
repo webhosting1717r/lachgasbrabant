@@ -3,6 +3,7 @@
 import hashlib, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import multisite
+from themes import theme_json
 
 WA = "31684029780"
 WA_DISPLAY = "+31 6 84029780"
@@ -21,7 +22,7 @@ CARE = {
 def make(key, domain, word, area, adj, region, geo_region, place, care, slots, *, brand=None, city=None, country="NL", geo=None, area_long=None,
          coverage_label=None, all_places_label=None, menu_note=None, pay="Contant, Tikkie", pay_short="Contant of Tikkie bij levering",
          legal_slug="is-lachgas-legaal-in-nederland", legal_anchor="is lachgas legaal in Nederland", lang=("nl", "nl", "nl-NL", "nl_NL"),
-         care_spread=None, overrides=None, forbidden=None, de_prov="de provincie", de_hele_prov="de hele provincie", og_alt=None, home_title=None):
+         care_spread=None, overrides=None, forbidden=None, de_prov="de provincie", de_hele_prov="de hele provincie", og_alt=None, home_title=None, extra_json=None):
     brand = brand or "Lachgas " + word
     area_long = area_long or "heel " + area
     cname, curl, chost, cdesc1, cdesc2 = CARE[care]
@@ -49,6 +50,7 @@ def make(key, domain, word, area, adj, region, geo_region, place, care, slots, *
         "menu_note": menu_note or "In de grote %s steden meestal binnen 15 tot 25 minuten" % adj, "legal_slug": legal_slug,
         "all_places_label": all_places_label or "Alle plaatsen in " + area, "coverage_label": coverage_label or "Heel " + area,
     }
+    site_json.update(extra_json or {})  # bijv. een kleurthema uit themes.py
     forb = [r"\[\[", r"Lachgas Brabant\b", r"lachgasbrabant", r"Oeteldonk|Kruikenstad|Lampegat", r"Baarle-Nassau", r"og-lachgas-brabant"]
     if care != "novadic":  # Breda gebruikt bewust Novadic-Kentron
         forb.append(r"Novadic")

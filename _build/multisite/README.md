@@ -82,3 +82,16 @@ de eigen `_build/` om ter plekke opnieuw te bouwen met `python3 _build/build.py`
   zijn bewust weggelaten.
 - **IndexNow**: elke site heeft een eigen sleutel (`sha256("indexnow-" + domein)[:32]`), het sleutelbestand staat in
   de sitemap-root.
+
+## Kleurthema's
+
+Drie sites hebben een eigen kleurenthema, zodat ze niet als kopie van lachgasbrabant.nl ogen: lachgas-breda.nl (teal met amber),
+lachgas-overijssel.nl (indigo met geel) en lachgas-gelderland.nl (pruim met goud). Een thema staat in `themes.py` en wordt via
+`extra_json=theme_json("<key>")` aan het profiel gehangen. Het verandert alleen:
+
+- CSS-variabelen en een paar accenten (header-lijn, verlopen in hero en paginakop, kaartjes), als extra regels achter de gedeelde stylesheet;
+- `theme-color`, de manifest-kleuren, `favicon.svg` en de png-iconen (`make_icons.py`, uitvoer in `brand/<key>/`);
+- de og-afbeelding (`make_og.py` leest het palet uit het profiel).
+
+HTML, teksten, koppen, interne links, canonicals, sitemap en JSON-LD zijn identiek aan de andere sites; de regressietest voor Brabant
+blijft slagen. Een nieuw thema: palet toevoegen in `themes.py`, `make_icons.py <key>` en `make_og.py <key>` draaien, site bouwen.

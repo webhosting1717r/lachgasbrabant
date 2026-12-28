@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from _base import make
+from _base import make, theme_json
 
 PROFILE = make(
     "gelderland", "lachgas-gelderland.nl", "Gelderland", "Gelderland", "Gelderse", "Gelderland", "NL-GE", "Gelderland", "iriszorg",
@@ -50,4 +50,5 @@ PROFILE = make(
         "BUSY2": "de Vierdaagsefeesten, carnaval, Koningsdag, Oud en Nieuw of een groot evenement",
         "BUSY1": "de Vierdaagsefeesten, carnaval, Koningsdag en de jaarwisseling",
     },
+    extra_json=theme_json("gelderland"),
 )
