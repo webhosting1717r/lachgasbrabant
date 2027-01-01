@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 # zodat precies dezelfde generator elke site bouwt.
 CFG = {
     "key": "brabant", "brand": "Lachgas Brabant", "word": "Brabant", "host": "lachgasbrabant.nl", "site": "https://lachgasbrabant.nl",
-    "wa": "31684029780", "wa_display": "+31 6 84029780", "mail": "info@lachgasbrabant.nl",
+    "wa": "31684695184", "wa_display": "+31 6 84695184", "mail": "info@lachgasbrabant.nl",
     "today": "2026-10-03", "month_nl": "oktober 2026", "theme": "#1c1917", "indexnow": "7e1a9c3b5d2f4a6c8e0b1d3f5a7c9e2b",
     "html_lang": "nl", "hl": "nl", "lang": "nl-NL", "locale": "nl_NL", "country": "NL", "city": None,
     "region": "Noord-Brabant", "area": "Noord-Brabant", "area_long": "heel Noord-Brabant",
